@@ -1,0 +1,103 @@
+name: Calidad
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calidad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trazabilidad:
+    name: Clave Jira
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Validar clave en la rama o el título
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BRANCH: ${{ github.head_ref }}
+        run: |
+          node --input-type=module <<'JS'
+          const { PR_TITLE: prTitle, PR_BRANCH: prBranch } = process.env;
+          const jiraKey = /\bSCRUM-[1-9][0-9]*\b/;
+          if (![prTitle, prBranch].some(value => jiraKey.test(value ?? ''))) {
+            console.error('El título o la rama debe incluir la clave de Jira, por ejemplo SCRUM-75.');
+            process.exitCode = 1;
+          }
+          JS
+
+  backend:
+    name: Backend — pytest y lint de importación
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: capacita
+          POSTGRES_PASSWORD: capacita
+          POSTGRES_DB: matriculas
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U capacita"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Instalar dependencias
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Importar la aplicación (sin base de datos)
+        working-directory: backend
+        env:
+          DATABASE_URL: "sqlite:///:memory:"
+          SECRET_KEY: clave-de-prueba-ci
+          ACCESS_TOKEN_EXPIRE_MINUTES: '60'
+        run: python -c "import app.main; print('rutas:', len(app.main.app.routes))"
+      - name: Pruebas unitarias y de regresión
+        working-directory: backend
+        env:
+          DATABASE_URL: "postgresql+psycopg2://capacita:capacita@localhost:5433/matriculas"
+          SECRET_KEY: clave-de-prueba-ci
+          ACCESS_TOKEN_EXPIRE_MINUTES: '60'
+        run: python -m pytest tests/ -v
+
+  frontend:
+    name: Frontend — build de producción y lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias
+        working-directory: frontend
+        run: npm ci
+      - name: Lint
+        working-directory: frontend
+        run: npx oxlint
+        continue-on-error: true
+      - name: Build de producción
+        working-directory: frontend
+        run: npm run build
