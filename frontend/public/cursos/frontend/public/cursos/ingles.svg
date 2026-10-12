@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F1F2F6"/>
+      <stop offset="100%" stop-color="#EEF0FE"/>
+    </linearGradient>
+    <linearGradient id="morado" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="420" fill="url(#fondo)"/>
+  <circle cx="1080" cy="60" r="140" fill="#4F46E5" opacity="0.08"/>
+  <circle cx="110" cy="380" r="120" fill="#312E81" opacity="0.06"/>
+  <circle cx="1050" cy="380" r="70" fill="#F59E0B" opacity="0.12"/>
+  <g transform="translate(210,-40) scale(0.98)">
+  
+  <rect x="250" y="130" width="180" height="240" rx="10" fill="#4F46E5"/>
+  <rect x="262" y="130" width="156" height="240" rx="8" fill="#ffffff" stroke="#E4E6EE" stroke-width="3"/>
+  <rect x="280" y="160" width="120" height="12" rx="6" fill="#E4E6EE"/>
+  <rect x="280" y="188" width="100" height="12" rx="6" fill="#E4E6EE"/>
+  <rect x="280" y="216" width="120" height="12" rx="6" fill="#E4E6EE"/>
+  <rect x="280" y="244" width="80" height="12" rx="6" fill="#F59E0B"/>
+  <rect x="280" y="272" width="110" height="12" rx="6" fill="#E4E6EE"/>
+  <rect x="280" y="300" width="95" height="12" rx="6" fill="#E4E6EE"/>
+  <circle cx="520" cy="190" r="60" fill="url(#morado)"/>
+  <path d="M495 205 q25 -35 50 0 q-25 35 -50 0 z" fill="#ffffff"/>
+  <text x="508" y="213" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#4F46E5">A</text>
+  <circle cx="560" cy="330" r="44" fill="#F59E0B" opacity="0.85"/>
+  <path d="M540 345 h40 M540 330 h40 M540 315 h28" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+
+  </g>
+</svg>
