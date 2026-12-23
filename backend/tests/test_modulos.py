@@ -3,6 +3,11 @@ from datetime import datetime, timedelta
 from fastapi.testclient import TestClient
 from app.main import app
 
+# crear las tablas en la base de pruebas antes de la suite
+# (el TestClient dispara el evento startup solo con el context manager)
+with TestClient(app) as _client:
+    pass
+
 client = TestClient(app)
 
 def test_health():
