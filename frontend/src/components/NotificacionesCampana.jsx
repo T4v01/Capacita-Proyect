@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import {
   obtenerNotificaciones,
   marcarNotificacionLeida,
@@ -7,9 +6,7 @@ import {
 } from "../services/api";
 import { formatFechaHora } from "../utils/fechas";
 import {
-  IconoCampana,
-  IconoUsuario,
-  IconoLogout
+  IconoCampana
 } from "./icons";
 
 export default function NotificacionesCampana() {

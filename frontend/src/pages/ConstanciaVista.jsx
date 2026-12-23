@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { obtenerConstancia } from "../services/api";
 import { formatFecha } from "../utils/fechas";
-import { IconoFlechaIzquierda, IconoCheck } from "../components/icons";
+import { IconoFlechaIzquierda } from "../components/icons";
 
 export default function ConstanciaVista() {
   const { codigo: matriculaId } = useParams();
