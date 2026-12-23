@@ -53,14 +53,14 @@ jobs:
       - name: Importar la aplicación (sin base de datos)
         working-directory: backend
         env:
-          DATABASE_URL: sqlite:///:memory:
+          DATABASE_URL: "sqlite:///:memory:"
           SECRET_KEY: clave-de-prueba-ci
           ACCESS_TOKEN_EXPIRE_MINUTES: '60'
         run: python -c "import app.main; print('rutas:', len(app.main.app.routes))"
       - name: Pruebas unitarias y de regresión
         working-directory: backend
         env:
-          DATABASE_URL: sqlite:///:memory:
+          DATABASE_URL: "sqlite:///:memory:"
           SECRET_KEY: clave-de-prueba-ci
           ACCESS_TOKEN_EXPIRE_MINUTES: '60'
         run: python -m pytest tests/ -v
