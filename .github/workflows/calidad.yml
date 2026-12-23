@@ -17,7 +17,7 @@ concurrency:
 jobs:
   trazabilidad:
     name: Clave Jira
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
@@ -39,6 +39,20 @@ jobs:
     name: Backend — pytest y lint de importación
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: capacita
+          POSTGRES_PASSWORD: capacita
+          POSTGRES_DB: matriculas
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U capacita"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - name: Configurar Python
@@ -60,7 +74,7 @@ jobs:
       - name: Pruebas unitarias y de regresión
         working-directory: backend
         env:
-          DATABASE_URL: "sqlite:///:memory:"
+          DATABASE_URL: "postgresql+psycopg2://capacita:capacita@localhost:5433/matriculas"
           SECRET_KEY: clave-de-prueba-ci
           ACCESS_TOKEN_EXPIRE_MINUTES: '60'
         run: python -m pytest tests/ -v

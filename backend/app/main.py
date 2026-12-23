@@ -42,6 +42,23 @@ def crear_tablas():
             if not db.query(Rol).filter(Rol.nombre == nombre_rol).first():
                 db.add(Rol(nombre=nombre_rol))
         db.commit()
+
+        # cuentas de demostracion documentadas en el README (solo si no existen)
+        from app.models import Usuario
+        from app.security import crear_hash_password
+        demo = [
+            ("Admin", "Demo", "admin@demo.matriculas", 3),
+            ("Docente", "Demo", "docente@demo.matriculas", 2),
+            ("Estudiante", "Demo", "estudiante@demo.matriculas", 1),
+        ]
+        for nombres, apellidos, correo, rol_id in demo:
+            if not db.query(Usuario).filter(Usuario.correo == correo).first():
+                db.add(Usuario(
+                    nombres=nombres, apellidos=apellidos, correo=correo,
+                    password_hash=crear_hash_password("Demo12345!"),
+                    rol_id=rol_id, validado=True, activo=True
+                ))
+        db.commit()
     finally:
         db.close()
 
